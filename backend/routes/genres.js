@@ -18,7 +18,7 @@ router.get('/:id', validateObjectId, asyncHandler(async (req, res) => {
   res.send(genre);
 }));
 
-router.post('/', auth, asyncHandler(async (req, res) => {
+router.post('/', [auth, admin], asyncHandler(async (req, res) => {
   const { error } = validate(req.body);
   if (error) return res.status(400).send(error.details[0].message);
 
@@ -28,7 +28,7 @@ router.post('/', auth, asyncHandler(async (req, res) => {
   res.send(genre);
 }));
 
-router.put('/:id', [auth, validateObjectId], asyncHandler(async (req, res) => {
+router.put('/:id', [auth, admin, validateObjectId], asyncHandler(async (req, res) => {
   const { error } = validate(req.body);
   if (error) return res.status(400).send(error.details[0].message);
 

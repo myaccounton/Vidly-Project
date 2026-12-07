@@ -14,6 +14,6 @@ export function getCurrentProfile() {
     return http.get(apiEndpoint + "/me");
 }
 
-export function upgradeToGold() {
-    return http.post(apiEndpoint + "/me/upgrade");
+export function upgradeToGold(paymentDetails) {
+    return http.post(apiEndpoint + "/me/upgrade", paymentDetails);
 }

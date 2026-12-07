@@ -125,3 +125,30 @@ hr {
   border-color: #374151;
 }
 
+.vidly-nav-brand,
+.vidly-nav-brand:hover,
+.vidly-nav-brand:focus,
+.vidly-nav-brand:visited {
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.vidly-nav-link,
+.vidly-nav-link:visited,
+.vidly-nav-link:focus {
+  color: #d1d5db;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.vidly-nav-link.active {
+  color: #ffffff;
+}
+
+.vidly-nav-link:hover,
+.vidly-nav-link.active:hover {
+  color: #facc15;
+  text-decoration: none;
+}
+

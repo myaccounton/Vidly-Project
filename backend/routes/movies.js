@@ -22,7 +22,39 @@ async function getGenreById(genreId) {
 }
 
 router.get('/', asyncHandler(async (req, res) => {
-  const movies = await Movie.find().sort('title');
+  const { search, genre, available, inStock, sortBy, order, page, limit } = req.query;
+  const filter = {};
+
+  if (search && String(search).trim()) {
+    const escaped = String(search).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    filter.title = { $regex: escaped, $options: 'i' };
+  }
+
+  if (genre && String(genre).trim()) {
+    if (mongoose.Types.ObjectId.isValid(genre)) {
+      filter['genre._id'] = genre;
+    } else {
+      filter['genre.name'] = String(genre).trim();
+    }
+  }
+
+  if (available === 'true' || inStock === 'true') {
+    filter.numberInStock = { $gt: 0 };
+  }
+
+  const allowedSortFields = ['title', 'dailyRentalRate', 'numberInStock'];
+  const sortField = allowedSortFields.includes(sortBy) ? sortBy : 'title';
+  const sortOrder = order === 'desc' ? -1 : 1;
+
+  let query = Movie.find(filter).sort({ [sortField]: sortOrder });
+
+  const pageNum = parseInt(page, 10);
+  const limitNum = parseInt(limit, 10);
+  if (pageNum > 0 && limitNum > 0) {
+    query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
+  }
+
+  const movies = await query;
   res.send(movies);
 }));
 
@@ -32,7 +64,7 @@ router.get('/:id', validateObjectId, asyncHandler(async (req, res) => {
   res.send(movie);
 }));
 
-router.get("/recommendations/:id", asyncHandler(async (req, res) => {
+router.get("/recommendations/:id", validateObjectId, asyncHandler(async (req, res) => {
   const movie = await Movie.findById(req.params.id);
   if (!movie) return notFound('Movie')(req, res);
 
@@ -48,7 +80,7 @@ router.get("/recommendations/:id", asyncHandler(async (req, res) => {
 
 router.post(
   "/",
-  [auth, upload.single("poster")],
+  [auth, admin, upload.single("poster")],
   asyncHandler(async (req, res) => {
     const { error } = validate(req.body);
     if (error) return res.status(400).send(error.details[0].message);
@@ -77,7 +109,7 @@ router.post(
 
 router.put(
   "/:id",
-  [auth, validateObjectId, upload.single("poster")],
+  [auth, admin, validateObjectId, upload.single("poster")],
   asyncHandler(async (req, res) => {
 
    

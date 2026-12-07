@@ -39,8 +39,8 @@ const Watchlist = () => {
                   {movie.title}
                 </Link>
               </td>
-              <td>{movie.genre?.name || "-"}</td>
-              <td>Rs {movie.dailyRentalRate}/day</td>
+              <td className="text-gray-200">{movie.genre?.name || "-"}</td>
+              <td className="text-gray-200">Rs {movie.dailyRentalRate}/day</td>
               <td>
                 <button
                   onClick={() => removeMovie(movie._id)}

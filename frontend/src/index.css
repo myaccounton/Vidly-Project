@@ -34,9 +34,9 @@ code {
 .skeleton {
   background: linear-gradient(
     90deg,
-    #f0f0f0 25%,
-    #e0e0e0 50%,
-    #f0f0f0 75%
+    #1f2937 25%,
+    #374151 50%,
+    #1f2937 75%
   );
   background-size: 200% 100%;
   animation: loading 1.5s ease-in-out infinite;

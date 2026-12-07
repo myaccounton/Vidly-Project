@@ -1,6 +1,7 @@
 const { Rental, validateReturnRental, shapeMyRental } = require("../models/rental");
 const { validateCreateRental } = require("../validators/rentalCreate");
 const { Movie } = require("../models/movie");
+const mongoose = require("mongoose");
 const auth = require("../middleware/auth");
 const express = require("express");
 const { User } = require("../models/user");
@@ -16,7 +17,15 @@ const { finalizeReturn } = require("../utils/rentalReturn");
 router.get(
   "/",
   asyncHandler(async (req, res) => {
-    const rentals = await Rental.find().sort("-dateOut");
+    const pageNum = parseInt(req.query.page, 10);
+    const limitNum = parseInt(req.query.limit, 10);
+
+    let query = Rental.find().sort("-dateOut");
+    if (pageNum > 0 && limitNum > 0) {
+      query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
+    }
+
+    const rentals = await query;
     res.send(rentals);
   })
 );
@@ -93,17 +102,21 @@ router.post(
         );
     }
 
-    const updatedMovie = await Movie.findOneAndUpdate(
-      { _id: value.movieId, numberInStock: { $gt: 0 } },
-      { $inc: { numberInStock: -1 } },
-      { new: true }
-    );
-
-    if (!updatedMovie) {
-      return res.status(400).send(constants.ERRORS.MOVIE_NOT_IN_STOCK);
-    }
+    const session = await mongoose.startSession();
+    session.startTransaction();
 
     try {
+      const updatedMovie = await Movie.findOneAndUpdate(
+        { _id: value.movieId, numberInStock: { $gt: 0 } },
+        { $inc: { numberInStock: -1 } },
+        { new: true, session }
+      );
+
+      if (!updatedMovie) {
+        await session.abortTransaction();
+        return res.status(400).send(constants.ERRORS.MOVIE_NOT_IN_STOCK);
+      }
+
       const rental = new Rental({
         customer: {
           _id: user._id,
@@ -122,14 +135,16 @@ router.post(
         paymentStatus: "PARTIAL",
       });
 
-      await rental.save();
+      await rental.save({ session });
+      await session.commitTransaction();
       res.send(rental);
     } catch (err) {
-      await Movie.updateOne(
-        { _id: value.movieId },
-        { $inc: { numberInStock: 1 } }
-      );
+      if (session.inTransaction()) {
+        await session.abortTransaction();
+      }
       throw err;
+    } finally {
+      await session.endSession();
     }
   })
 );

@@ -6,11 +6,14 @@ const isLocalhost =
   (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
 
 
-const baseURL = isLocalhost
-  ? "http://localhost:10000/api"
-  : "https://vidly-backend-r69q.onrender.com/api"; // 
+const baseURL =
+  process.env.REACT_APP_API_URL ||
+  (isLocalhost
+    ? "http://localhost:10000/api"
+    : "https://vidly-backend-r69q.onrender.com/api");
 
 axios.defaults.baseURL = baseURL;
+axios.defaults.timeout = 60000;
 
 // RESPONSE INTERCEPTOR
 axios.interceptors.response.use(
@@ -37,6 +40,13 @@ function setJwt(jwt) {
 function clearJwt() {
   delete axios.defaults.headers.common["x-auth-token"];
 }
+
+function wakeUpServer() {
+  if (typeof fetch !== "function") return;
+  fetch(`${baseURL}/health`).catch(() => {});
+}
+
+export { wakeUpServer };
 
 export default {
   get: axios.get,

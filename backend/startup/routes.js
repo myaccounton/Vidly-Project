@@ -37,6 +37,13 @@ module.exports = function (app) {
     });
   });
 
+  const healthHandler = (req, res) => {
+    res.status(200).json({ status: 'ok' });
+  };
+
+  app.get('/health', healthHandler);
+  app.get('/api/health', healthHandler);
+
   app.use('/api/genres', genres);
   app.use('/api/customers', customers);
   app.use('/api/movies', movies);

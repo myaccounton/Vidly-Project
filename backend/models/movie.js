@@ -34,6 +34,11 @@ const movieSchema = new mongoose.Schema({
 
 const Movie = mongoose.model('Movie', movieSchema);
 
+movieSchema.index({ title: 1 });
+movieSchema.index({ 'genre._id': 1 });
+movieSchema.index({ numberInStock: 1 });
+movieSchema.index({ dailyRentalRate: 1 });
+
 function validateMovie(movie) {
   const schema = Joi.object({
     title: Joi.string().min(1).max(50).required(),

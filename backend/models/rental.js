@@ -108,6 +108,10 @@ rentalSchema.methods.return = function (body) {
   );
 };
 
+rentalSchema.index({ "customer._id": 1 });
+rentalSchema.index({ dateOut: -1 });
+rentalSchema.index({ dateReturned: 1 });
+
 const Rental = mongoose.model("Rental", rentalSchema);
 
 function validateReturnRental(body) {

@@ -13,7 +13,7 @@ mongoose
     process.exit(1);
   });
 
-const port = 10000;
+const port = process.env.PORT || 10000;
 
 const server = app.listen(port, () =>
   logger.info(`Listening on port ${port}...`)

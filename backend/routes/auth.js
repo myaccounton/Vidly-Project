@@ -5,10 +5,17 @@ const _ = require('lodash');
 const {User} = require('../models/user');
 const express = require('express');
 const asyncHandler = require('../middleware/async');
+const createRateLimiter = require('../middleware/rateLimit');
 const constants = require('../utils/constants');
 const router = express.Router();
 
-router.post('/', asyncHandler(async (req, res) => {
+const authRateLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 15,
+  message: 'Too many login attempts. Please try again later.'
+});
+
+router.post('/', authRateLimiter, asyncHandler(async (req, res) => {
   const { error } = validate(req.body);
   if (error) return res.status(400).send(error.details[0].message);
 

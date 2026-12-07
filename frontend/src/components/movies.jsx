@@ -13,7 +13,7 @@ import useSort from "../hooks/useSort";
 import { getCurrentProfile, upgradeToGold } from "../services/userService";
 
 const Movies = ({ user }) => {
-  const { movies, genres, loading, handleDelete, handleLike } = useMovies();
+  const { movies, genres, loading, error, fetchData, handleDelete, handleLike } = useMovies();
   const safeMovies = Array.isArray(movies) ? movies : [];
   
   const [isGold, setIsGold] = useState(false);
@@ -41,7 +41,10 @@ const Movies = ({ user }) => {
     try {
       // Simulate payment processing delay
       await new Promise(r => setTimeout(r, 1000));
-      await upgradeToGold();
+      await upgradeToGold({
+        paymentMethod,
+        paymentReference: `GOLD-${Date.now()}`
+      });
       setIsGold(true);
       toast.success("Payment successful! Welcome to Gold Membership 🌟");
       window.location.reload();
@@ -77,7 +80,11 @@ const Movies = ({ user }) => {
     let filtered = safeMovies;
 
     if (selectedGenre && selectedGenre._id) {
-      filtered = filtered.filter((m) => m.genre._id === selectedGenre._id);
+      filtered = filtered.filter(
+        (m) =>
+          m.genre?._id === selectedGenre._id ||
+          (selectedGenre.name && m.genre?.name === selectedGenre.name)
+      );
     }
 
     if (searchQuery.trim()) {
@@ -141,6 +148,23 @@ const Movies = ({ user }) => {
   );
 
   if (loading) return <MoviesSkeleton />;
+
+  if (error)
+    return (
+      <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-10 text-center text-zinc-300">
+        <h5 className="mb-3 text-2xl font-semibold text-white">Unable to Load Movies</h5>
+        <p className="mb-4 text-zinc-400">
+          The server is taking too long to respond or is currently unavailable. If it was asleep, retrying now should load quickly.
+        </p>
+        <button
+          type="button"
+          onClick={fetchData}
+          className="rounded-lg bg-red-600 px-5 py-2 font-medium text-white transition hover:bg-red-500"
+        >
+          Retry
+        </button>
+      </div>
+    );
 
   if (safeMovies.length === 0)
     return (

@@ -1,10 +1,28 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Skeleton from './skeleton';
 import TableSkeleton from './tableSkeleton';
 
 const MoviesSkeleton = () => {
+  const [showWakeupHint, setShowWakeupHint] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setShowWakeupHint(true), 3000);
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <>
+      {showWakeupHint && (
+        <div
+          role="status"
+          className="mb-4 flex items-center gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200"
+        >
+          <span className="inline-block h-2.5 w-2.5 animate-pulse rounded-full bg-amber-400" />
+          <span>
+            Waking up the server… Free-tier hosting can take 30–50 seconds on the first visit after inactivity.
+          </span>
+        </div>
+      )}
       <div className="d-flex justify-content-between align-items-start mb-4">
         <div>
           <Skeleton width="150px" height="32px" className="mb-2" />

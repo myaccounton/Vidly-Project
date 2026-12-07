@@ -7,10 +7,12 @@ const useMovies = (autoFetch = true) => {
   const [movies, setMovies] = useState([]);
   const [genres, setGenres] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
+      setError(null);
       const [moviesResponse, genresResponse] = await Promise.all([
         getMovies(),
         getGenres(),
@@ -33,6 +35,7 @@ const useMovies = (autoFetch = true) => {
     } catch (ex) {
       console.error('Failed to load data:', ex);
       toast.error('Failed to load movies');
+      setError(ex.message || 'Failed to load movies');
       setMovies([]);
       setGenres([{ _id: '', name: 'All Genres' }]);
     } finally {
@@ -84,6 +87,7 @@ const useMovies = (autoFetch = true) => {
     movies,
     genres,
     loading,
+    error,
     fetchData,
     handleDelete,
     handleLike,

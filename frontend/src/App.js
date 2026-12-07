@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Route, Redirect, Switch } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import Watchlist from "./components/watchlist";
@@ -19,11 +19,16 @@ import Profile from "./components/profile";
 import Dashboard from "./components/dashboard";
 import Cart from "./components/cart";
 import useAuth from "./hooks/useAuth";
+import { wakeUpServer } from "./services/httpService";
 import "react-toastify/dist/ReactToastify.css";
 import "./App.css";
 
 function App() {
   const { user } = useAuth();
+
+  useEffect(() => {
+    wakeUpServer();
+  }, []);
 
   return (
     <ErrorBoundary>
